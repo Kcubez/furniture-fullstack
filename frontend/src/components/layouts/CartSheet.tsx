@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 
-import { cartItems } from "@/data/cart";
+//import { cartItems } from "@/data/cart";
 import { Badge } from "../ui/badge";
 import { Separator } from "../ui/separator";
 import { ScrollArea } from "../ui/scroll-area";
@@ -18,10 +18,14 @@ import { Icons } from "../icons";
 
 import { Link } from "react-router";
 import { formatPrice } from "@/lib/utils";
+import { useCardStore } from "@/store/cardStore";
 
 export default function CartSheet() {
-  const itemCount = 4;
-  const amountTotal = 190;
+  // const itemCount = 4;
+  // const amountTotal = 190;
+  const itemCount = useCardStore((state) => state.getTotalItems());
+  const amountTotal = useCardStore((state) => state.getTotalPrice());
+  const { carts } = useCardStore();
 
   return (
     <Sheet>
@@ -32,24 +36,28 @@ export default function CartSheet() {
           className="relative"
           aria-label="open cart"
         >
-          <Badge
-            variant="destructive"
-            className="absolute -top-2 -right-2 size-6 justify-center rounded-full p-2.5"
-          >
-            {itemCount}
-          </Badge>
+          {itemCount > 0 && (
+            <Badge
+              variant="destructive"
+              className="absolute -top-2 -right-2 size-6 justify-center rounded-full p-2.5"
+            >
+              {itemCount}
+            </Badge>
+          )}
           <Icons.cart className="size-4" aria-hidden="true" />
         </Button>
       </SheetTrigger>
       <SheetContent className="w-full md:max-w-lg">
         <SheetHeader className="mt-8 gap-0 p-0 text-center">
-          <SheetTitle>Cart - {itemCount}</SheetTitle>
+          <SheetTitle>
+            {itemCount > 0 ? `Cart - ${itemCount}` : "Empty Cart"}
+          </SheetTitle>
         </SheetHeader>
         <Separator />
-        {cartItems.length > 0 ? (
+        {carts.length > 0 ? (
           <>
             <ScrollArea className="h-[70vh] px-4">
-              {cartItems.map((item) => (
+              {carts.map((item) => (
                 <CartItem cart={item} />
               ))}
             </ScrollArea>
